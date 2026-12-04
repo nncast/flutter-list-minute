@@ -1,35 +1,80 @@
-# List Minute – MOVDEV Final OBE (Castillo)
+<p align="center">
+  <img src="assets/tiko/front.png" width="160" alt="TIKO, the List Minute mascot">
+</p>
 
-Reconstruction of one **study-checklist workflow** observed in Google Keep, rebuilt with **my own name (List Minute), mascot (TIKO), notebook-style design, code and sample data** (no Keep code, logo or assets).
+<h1 align="center">List Minute</h1>
 
-Workflow (3 screens + feedback): **Home (list)** → **New/Edit checklist** (title, subject, items, validation) → **Checklist detail** (tick items, progress updates, "All done" result) → back to Home with updated progress.
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.0.0-2A2826?style=flat-square" alt="version 1.0.0">
+  <img src="https://img.shields.io/badge/status-complete-1A7F37?style=flat-square" alt="status: complete">
+  <img src="https://img.shields.io/badge/Flutter-3.16%2B-2A2826?style=flat-square&logo=flutter&logoColor=FFE27A" alt="Flutter 3.16+">
+  <img src="https://img.shields.io/badge/Dart-3.0%2B-2A2826?style=flat-square&logo=dart&logoColor=FFE27A" alt="Dart 3.0+">
+  <img src="https://img.shields.io/badge/platform-Android-2A2826?style=flat-square&logo=android&logoColor=FFE27A" alt="Android">
+</p>
 
-## Build the APK (needs Flutter 3.16+ on your PC)
+<p align="center">
+  <a href="#getting-started"><strong>Getting Started</strong></a> ·
+  <a href="#project-structure">Project Structure</a> ·
+  <a href="#tests">Tests</a>
+</p>
+
+**List Minute** is a Flutter study-checklist app with a notebook-style look and **TIKO**, a hand-drawn mascot who reacts to your progress. Make a checklist for a study session, tick items off as you go, and watch your progress fill up.
+
+It was built for the **MOVDEV Final OBE** as a reconstruction of one checklist workflow seen in Google Keep, rebuilt with its own name, mascot, design, code and sample data. No Keep code, logo or assets are used.
+
+## Features
+
+- **Home**: a greeting with today's date, a *Study progress* summary across all lists, and a card per checklist showing how many items are done.
+- **New / edit checklist**: title, subject and items, with checks for a missing or overlong title, duplicate items, and lists with no items.
+- **Checklist detail**: tick items and see the progress bar update; finishing a list shows TIKO's *"nice."* screen.
+- **TIKO**: a *"lock in."* sheet and sticky note nudge you on unfinished lists; an empty home screen says TIKO is bored.
+- **Saved on the phone**: checklists are stored locally with SharedPreferences, with no account or internet needed.
+- **Storage-failure test mode**: Home → ⋮ → **Simulate storage failure** makes saves fail on purpose. Your input stays on screen, the change is rolled back, and **Retry** works once the switch is off.
+
+## Getting started
+
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.16 or newer and an Android phone or emulator.
+
 ```bash
-cd MOVDEV_OBE_Castillo_Source_Code
-flutter create --project-name list_minute --platforms=android .   # generates the android/ folder; keeps lib/ and test/
+git clone https://github.com/nncast/flutter-list-minute.git
+cd flutter-list-minute
 flutter pub get
-flutter test                      # runs test/validation_and_controller_test.dart
-flutter run                       # on emulator or phone
-flutter build apk --release       # output: build/app/outputs/flutter-apk/app-release.apk
+flutter run
 ```
-Copy the APK to `04_Application_Build/MOVDEV_OBE_Castillo_Application.apk`.
 
-## Structure
+To build an installable APK:
+
+```bash
+flutter build apk --release
+```
+
+The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
+
+## Project structure
+
 | Path | Purpose |
 |---|---|
-| lib/main.dart | App entry, theme, `AppScope` (shares state with every screen) |
-| lib/models/checklist.dart | Checklist / item data model + JSON |
-| lib/data/validation.dart | Input rules (required title, length, duplicates, at least one item) |
-| lib/data/checklist_repository.dart | Local storage (SharedPreferences) + **Simulate storage failure** switch for Test 4 |
-| lib/state/checklist_controller.dart | State (ChangeNotifier): loading, saving, error, rollback and **Retry** |
-| lib/screens/*.dart | Home, Editor, Detail screens |
-| lib/widgets/feedback.dart | Loading, error, success and error snackbars |
-| lib/widgets/tiko.dart | TIKO the mascot: "nice." screen when a list is finished, "lock in." sheet and sticky note for unfinished lists |
-| assets/tiko/ | TIKO pictures (own hand-drawn art) |
-| test/ | Unit tests for validation and save/rollback/retry |
+| `lib/main.dart` | App entry, theme and `AppScope`, which shares state with every screen |
+| `lib/models/checklist.dart` | Checklist and item data model, with JSON conversion |
+| `lib/data/validation.dart` | Input rules: required title, length, duplicates, at least one item |
+| `lib/data/checklist_repository.dart` | Local storage (SharedPreferences) and the storage-failure switch |
+| `lib/state/checklist_controller.dart` | App state (ChangeNotifier): loading, saving, errors, rollback and Retry |
+| `lib/screens/` | Home, editor and detail screens |
+| `lib/widgets/feedback.dart` | Loading, error and success messages |
+| `lib/widgets/tiko.dart` | TIKO's finished screen, *"lock in."* sheet and sticky note |
+| `lib/widgets/test_options.dart` | The ⋮ menu with the storage-failure switch |
+| `assets/tiko/` | TIKO's pictures |
+| `test/` | Tests for validation and for save, rollback and Retry |
 
-## Test 4 (storage failure)
-Home → ⋮ menu → **Simulate storage failure**. Saving now fails with an error message, your input stays on screen, and **Retry** works after you switch the simulation off.
+## Tests
 
-Status: code written for the exam; it was **not compiled in the drafting environment** – run `flutter analyze` and `flutter test` and fix anything they report before recording.
+```bash
+flutter analyze
+flutter test
+```
+
+`test/validation_and_controller_test.dart` covers the input rules and the controller: a successful save updates state and storage, and a failed save rolls back and succeeds on Retry.
+
+## Author
+
+Janelle Ann Castillo ([@nncast](https://github.com/nncast))
