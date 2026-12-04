@@ -20,7 +20,21 @@
 
 **List Minute** is a Flutter study-checklist app with a notebook-style look and **TIKO**, a hand-drawn mascot who reacts to your progress. Make a checklist for a study session, tick items off as you go, and watch your progress fill up.
 
-It was built for the **MOVDEV Final OBE** as a reconstruction of one checklist workflow seen in Google Keep, rebuilt with its own name, mascot, design, code and sample data. No Keep code, logo or assets are used.
+<p align="center">
+  <img src="docs/screenshots/home.png" width="200" alt="Home screen with study progress and three checklists">
+  <img src="docs/screenshots/editor.png" width="200" alt="New checklist screen with a title, subject and four items">
+  <img src="docs/screenshots/detail.png" width="200" alt="Checklist detail with three of four items ticked">
+</p>
+<p align="center">
+  <img src="docs/screenshots/nice.png" width="200" alt="TIKO's nice. screen after finishing a checklist">
+  <img src="docs/screenshots/lock-in.png" width="200" alt="TIKO's lock in. sheet listing the checklists still waiting">
+</p>
+
+The app reconstructs one checklist workflow seen in Google Keep, with its own name, mascot, design, code and sample data. No Keep code, logo or assets are used.
+
+## Why "List Minute"?
+
+It's a pun on **"last minute"**: *list* and *last* are one letter apart. Leaving things until the end and then rushing is how a lot of tasks get done, and List Minute is the list that stops you from doing that. TIKO handles the other half of the joke: his **"lock in."** message nags you to finish old lists before they turn into last-minute emergencies.
 
 ## Features
 
