@@ -52,8 +52,8 @@ It's a pun on **"last minute"**: *list* and *last* are one letter apart. The las
 You need [Flutter](https://docs.flutter.dev/get-started/install) 3.16 or newer and an Android phone or emulator.
 
 ```bash
-git clone https://github.com/nncast/list-minute.git
-cd list-minute
+git clone https://github.com/nncast/flutter-list-minute.git
+cd flutter-list-minute
 flutter pub get
 flutter run
 ```
