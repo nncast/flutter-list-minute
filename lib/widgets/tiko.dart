@@ -7,8 +7,9 @@ import '../models/verdict.dart';
 export '../models/verdict.dart' show TikoMood;
 
 /// TIKO, the List Minute mascot. Each mood is one hand-drawn pixel picture in assets/tiko/.
-/// Meme faces (side-eye, panic, rage, eyebrow, skull) appear while something is missing;
-/// the normal faces come back as soon as you are safe.
+/// Meme faces (side-eye, panic, rage, eyebrow, skull) appear while something is missing:
+/// TIKO doing rage-comic and eyebrow-raise memes in a sketchy style.
+/// The normal faces come back as soon as you are safe.
 class Tiko extends StatelessWidget {
   final TikoMood mood;
   final double height;
