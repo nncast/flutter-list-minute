@@ -7,9 +7,8 @@ import '../models/verdict.dart';
 export '../models/verdict.dart' show TikoMood;
 
 /// TIKO, the List Minute mascot. Each mood is one hand-drawn pixel picture in assets/tiko/.
-/// Meme faces (side-eye, panic, rage, eyebrow, skull) appear while something is missing:
-/// TIKO doing rage-comic and eyebrow-raise memes in a sketchy style.
-/// The normal faces come back as soon as you are safe.
+/// Meme faces (raised brow, wtf, disappointed) appear while something is missing;
+/// the normal faces come back as soon as you are safe.
 class Tiko extends StatelessWidget {
   final TikoMood mood;
   final double height;
@@ -23,11 +22,11 @@ class Tiko extends StatelessWidget {
           child: FadeTransition(opacity: a, child: child),
         ),
         child: Image.asset(
-          'assets/tiko/${mood.name}.png',
+          'assets/tiko/${mood.file}.png',
           key: ValueKey(mood),
           height: height,
           filterQuality: FilterQuality.none, // keep the pixel-doodle look
-          semanticLabel: 'TIKO looks ${mood.name}',
+          semanticLabel: 'TIKO looks ${mood.file.replaceAll('_', ' ')}',
         ),
       );
 }
@@ -107,7 +106,7 @@ Future<bool> showRageDialog(BuildContext context, List<ChecklistItem> missing) a
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 20, 22, 14),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Tiko(TikoMood.rage, height: 150),
+          const Tiko(TikoMood.disappointed, height: 150),
           const SizedBox(height: 8),
           Text(rageLine(missing),
               key: const Key('rageText'),

@@ -86,7 +86,7 @@ class ErrorView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Tiko(TikoMood.sad, height: 130),
+          const Tiko(TikoMood.disappointed, height: 130),
           const SizedBox(height: 20),
           Text('Something went wrong', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),

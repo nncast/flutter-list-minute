@@ -106,8 +106,8 @@ class _SummaryCard extends StatelessWidget {
         : unsafe == 0
             ? TikoMood.smug
             : unsafe > safe
-                ? TikoMood.skull
-                : TikoMood.sideeye;
+                ? TikoMood.disappointed
+                : TikoMood.raisedBrow;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: InkBox(
@@ -166,7 +166,7 @@ class _ComingBackNote extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w800, decoration: TextDecoration.underline)),
               ]),
             ),
-            const Tiko(TikoMood.eyebrow, height: 80),
+            const Tiko(TikoMood.raisedBrow, height: 80),
           ]),
         ),
       ),
@@ -222,7 +222,7 @@ class _CheckCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(border: Border.all(color: kRed, width: 2), borderRadius: BorderRadius.circular(10)),
             child: Row(children: [
-              const Tiko(TikoMood.skull, height: 30),
+              const Tiko(TikoMood.disappointed, height: 30),
               const SizedBox(width: 8),
               Expanded(
                 child: Text('last time you left without: ${list.lastMissing.join(', ').toLowerCase()}',
@@ -262,7 +262,7 @@ class EmptyView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Tiko(TikoMood.sleepy, height: 150),
+          const Tiko(TikoMood.front, height: 150),
           const SizedBox(height: 22),
           Text('No checks yet', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),

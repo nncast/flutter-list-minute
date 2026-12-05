@@ -22,8 +22,8 @@
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="200" alt="Home screen with safe exits, a coming-back note and two checks">
-  <img src="docs/screenshots/detail.png" width="200" alt="Door check with two must-haves missing and TIKO panicking">
-  <img src="docs/screenshots/rage.png" width="200" alt="TIKO's rage dialog listing the missing school ID">
+  <img src="docs/screenshots/detail.png" width="200" alt="Door check with two must-haves missing and TIKO making the wtf face">
+  <img src="docs/screenshots/rage.png" width="200" alt="Disappointed TIKO in the rage dialog listing the missing school ID">
 </p>
 <p align="center">
   <img src="docs/screenshots/nice.png" width="200" alt="TIKO's nice. screen with a receipt after a safe exit">
@@ -40,8 +40,8 @@ It's a pun on **"last minute"**: *list* and *last* are one letter apart. The las
 
 - **Home**: today's date, a *Safe exits* card (how often you left with everything vs. left anyway), and a card per check showing what is still missing. If you once left without something, the card reminds you: *"last time you left without: …"*.
 - **New / edit check**: name, optional note, items for **Leaving** and **Coming back**, a **must-have** switch per item and quick-add chips (Keys, Wallet, Phone, ID…). Rules: name 3–40 characters, no duplicate items, max 20 items, at least one must-have.
-- **Door check**: tick items and TIKO's face changes. Nothing ticked: raised eyebrow. Two or more must-haves missing: panic. One missing: side-eye. All must-haves ticked: normal face, and the button turns into **GO**.
-- **Rage dialog**: press the button while a must-have is missing and TIKO says *"listen here you little sh\*t. you still don't have: …"*. Choose *Fine, I'll check* or *leave anyway (TIKO is not responsible)*. Leaving anyway is counted and remembered.
+- **Door check**: tick items and TIKO's face changes. Nothing ticked: TIKO watching. Two or more must-haves missing: *wtf* face. One missing: raised brow. All must-haves ticked: proud, then happy, and the button turns into **GO**.
+- **Rage dialog**: press the button while a must-have is missing and a disappointed TIKO says *"listen here you little sh\*t. you still don't have: …"*. Choose *Fine, I'll check* or *leave anyway (TIKO is not responsible)*. Leaving anyway is counted and remembered.
 - **GO screen**: a *"nice."* screen with a receipt (items checked, safe exits, TIKO approval).
 - **Coming back**: after leaving, a sticky note asks *"coming back from School?"* so you also bring things home (umbrella, lunch box).
 - **Saved on the phone**: checks are stored locally with SharedPreferences, with no account or internet needed.
@@ -80,7 +80,8 @@ The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. If versio
 | `lib/widgets/feedback.dart` | Loading, error and success messages |
 | `lib/widgets/tiko.dart` | TIKO's faces, the GO screen and the rage dialog |
 | `lib/widgets/test_options.dart` | The ⋮ menu with the storage-failure switch |
-| `assets/tiko/` | TIKO's pictures (normal faces plus side-eye, panic, rage, eyebrow and skull) |
+| `assets/tiko/` | TIKO's pictures: front, happy, chad, smug, proud, raised brow, wtf, disappointed |
+| `design/tiko/` | The same faces as Aseprite files, for editing |
 | `test/` | Tests for validation, TIKO's verdict and the controller |
 
 ## Tests

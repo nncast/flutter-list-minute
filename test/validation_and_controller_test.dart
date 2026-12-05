@@ -41,23 +41,23 @@ void main() {
   });
 
   group('TIKO verdict', () {
-    test('nothing ticked -> eyebrow, not safe', () {
+    test('nothing ticked -> front, not safe', () {
       final v = verdictFor(check([it('Keys'), it('Wallet')]), Phase.leave);
-      expect(v.mood, TikoMood.eyebrow);
+      expect(v.mood, TikoMood.front);
       expect(v.safe, isFalse);
     });
-    test('two must-haves missing -> panic', () {
+    test('two must-haves missing -> wtf', () {
       final v = verdictFor(check([it('Keys'), it('Wallet'), it('Phone', done: true)]), Phase.leave);
-      expect(v.mood, TikoMood.panic);
+      expect(v.mood, TikoMood.wtf);
     });
-    test('one must-have missing -> side-eye', () {
+    test('one must-have missing -> raised brow', () {
       final v = verdictFor(check([it('Keys', done: true), it('Wallet')]), Phase.leave);
-      expect(v.mood, TikoMood.sideeye);
+      expect(v.mood, TikoMood.raisedBrow);
       expect(v.headline, contains('wallet'));
     });
-    test('must-haves done, extra open -> normal face and safe', () {
+    test('must-haves done, extra open -> proud and safe', () {
       final v = verdictFor(check([it('Keys', done: true), it('Umbrella', must: false)]), Phase.leave);
-      expect(v.mood, TikoMood.front);
+      expect(v.mood, TikoMood.proud);
       expect(v.safe, isTrue);
     });
     test('rage line names what is missing', () => expect(rageLine([it('Keys')]), contains('keys')));
