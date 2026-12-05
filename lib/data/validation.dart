@@ -1,8 +1,10 @@
-/// Input validation rules for the checklist editor (kept separate so they can be unit-tested).
+import '../models/checklist.dart';
+
+/// Input validation rules for the check editor (kept separate so they can be unit-tested).
 class Validation {
   static const int maxTitle = 40;
-  static const int maxItem = 80;
-  static const int maxItems = 20;
+  static const int maxItem = 40;
+  static const int maxItemsPerPhase = 20;
 
   /// Returns an error message, or null when the title is valid.
   static String? title(String? value) {
@@ -14,16 +16,21 @@ class Validation {
     return null;
   }
 
-  /// Validates a new checklist item against the items already in the list.
-  static String? item(String? value, List<String> existing) {
+  /// Validates a new item against the items already in the same phase.
+  static String? item(String? value, List<String> existingInPhase) {
     final v = (value ?? '').trim();
     if (v.isEmpty) return 'Item text is required.';
     if (v.length > maxItem) return 'Item must be $maxItem characters or fewer.';
-    if (existing.map((e) => e.toLowerCase()).contains(v.toLowerCase())) return 'This item is already in the list.';
-    if (existing.length >= maxItems) return 'A checklist can have at most $maxItems items.';
+    if (existingInPhase.map((e) => e.toLowerCase()).contains(v.toLowerCase())) return 'This item is already in the list.';
+    if (existingInPhase.length >= maxItemsPerPhase) return 'A list can have at most $maxItemsPerPhase items.';
     return null;
   }
 
-  /// A checklist needs at least one item before it can be saved.
-  static String? itemsForSave(List<String> items) => items.isEmpty ? 'Add at least one item before saving.' : null;
+  /// A check needs at least one leaving item, and at least one of them must be a must-have.
+  static String? itemsForSave(List<ChecklistItem> items) {
+    final leaving = items.where((i) => i.phase == Phase.leave).toList();
+    if (leaving.isEmpty) return 'Add at least one item before saving.';
+    if (!leaving.any((i) => i.mustHave)) return 'Mark at least one leaving item as a must-have.';
+    return null;
+  }
 }

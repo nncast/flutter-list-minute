@@ -18,20 +18,20 @@ abstract class ChecklistRepository {
   Future<void> saveAll(List<Checklist> lists);
 }
 
-/// Local-storage implementation (SharedPreferences, JSON string).
-/// [simulateFailure] lets Test 4 reproduce an unavailable storage/service on demand.
+/// Local-storage implementation (SharedPreferences, JSON string, on the phone only).
+/// [simulateFailure] lets Test 4 reproduce an unavailable storage on demand.
 class LocalChecklistRepository implements ChecklistRepository {
-  static const _key = 'listminute.lists.v1';
+  static const _key = 'listminute.checks.v2';
   static const Duration _latency = Duration(milliseconds: 600); // visible loading feedback
   bool simulateFailure = false;
 
   @override
   Future<List<Checklist>> loadAll() async {
     await Future.delayed(_latency);
-    if (simulateFailure) throw StorageException('Could not load your checklists. Storage is unavailable.');
+    if (simulateFailure) throw StorageException('Could not load your checks. Storage is unavailable.');
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key);
-    if (raw == null) return _sampleData();
+    if (raw == null) return sampleData();
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
       return decoded.map((e) => Checklist.fromJson(Map<String, dynamic>.from(e as Map))).toList();
@@ -50,17 +50,38 @@ class LocalChecklistRepository implements ChecklistRepository {
   }
 
   /// Sample data (original, not copied from any app).
-  List<Checklist> _sampleData() => [
-        Checklist(
-          id: 's1',
-          title: 'MOVDEV Final Review',
-          subject: 'Mobile Development',
-          updatedAt: DateTime.now(),
-          items: const [
-            ChecklistItem(id: 's1a', text: 'Review navigation diagram', done: true),
-            ChecklistItem(id: 's1b', text: 'Practise state management'),
-            ChecklistItem(id: 's1c', text: 'Run the five test scenarios'),
-          ],
-        ),
-      ];
+  static List<Checklist> sampleData() {
+    ChecklistItem it(String id, String t, {bool must = true, Phase p = Phase.leave}) =>
+        ChecklistItem(id: id, text: t, mustHave: must, phase: p);
+    return [
+      Checklist(
+        id: 's1',
+        title: 'School',
+        subject: 'Mon to Fri, before 7:30',
+        updatedAt: DateTime.now(),
+        items: [
+          it('s1a', 'Keys'),
+          it('s1b', 'Wallet'),
+          it('s1c', 'Phone'),
+          it('s1d', 'School ID'),
+          it('s1e', 'Charger', must: false),
+          it('s1f', 'Umbrella', must: false),
+          it('s1g', 'Umbrella', p: Phase.back),
+          it('s1h', 'Lunch box', must: false, p: Phase.back),
+        ],
+      ),
+      Checklist(
+        id: 's2',
+        title: 'Gym',
+        subject: '',
+        updatedAt: DateTime.now(),
+        items: [
+          it('s2a', 'Towel'),
+          it('s2b', 'Water bottle'),
+          it('s2c', 'Shoes'),
+          it('s2d', 'Earphones', must: false),
+        ],
+      ),
+    ];
+  }
 }

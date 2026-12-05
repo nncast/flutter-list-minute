@@ -2,55 +2,51 @@ import 'package:flutter/material.dart';
 
 import '../main.dart';
 import '../models/checklist.dart';
-import '../screens/detail_screen.dart';
+import '../models/verdict.dart';
 
-/// TIKO, the List Minute mascot. Each mood is one hand-drawn picture in assets/tiko/.
-enum TikoMood { smug, chad, lockin, happy, sad, sleepy, front }
+export '../models/verdict.dart' show TikoMood;
 
+/// TIKO, the List Minute mascot. Each mood is one hand-drawn pixel picture in assets/tiko/.
+/// Meme faces (side-eye, panic, rage, eyebrow, skull) appear while something is missing;
+/// the normal faces come back as soon as you are safe.
 class Tiko extends StatelessWidget {
   final TikoMood mood;
   final double height;
   const Tiko(this.mood, {super.key, this.height = 120});
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-        'assets/tiko/${mood.name}.png',
-        height: height,
-        filterQuality: FilterQuality.none, // keep the pixel-doodle look
-        semanticLabel: 'TIKO the mascot',
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        transitionBuilder: (child, a) => ScaleTransition(
+          scale: Tween(begin: 0.85, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
+          child: FadeTransition(opacity: a, child: child),
+        ),
+        child: Image.asset(
+          'assets/tiko/${mood.name}.png',
+          key: ValueKey(mood),
+          height: height,
+          filterQuality: FilterQuality.none, // keep the pixel-doodle look
+          semanticLabel: 'TIKO looks ${mood.name}',
+        ),
       );
 }
 
-/// A list is "getting old" when it is not finished and was not touched for a day.
-bool isOld(Checklist l) => !l.isComplete && DateTime.now().difference(l.updatedAt).inHours >= 24;
+/// Shown after GO with every must-have ticked: chad TIKO says "nice.".
+Future<void> showGoScreen(BuildContext context, Checklist list, Phase phase) => showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      barrierLabel: 'Safe to go',
+      pageBuilder: (d, _, __) => _GoScreen(list: list, phase: phase),
+    );
 
-/// Opens a checklist from anywhere (used by the lock-in note and sheet).
-void openList(BuildContext context, Checklist l, {bool replace = false}) {
-  final route = MaterialPageRoute(builder: (_) => DetailScreen(listId: l.id));
-  replace ? Navigator.pushReplacement(context, route) : Navigator.push(context, route);
-}
-
-/// Shown when the last item of a list is ticked: chad TIKO says "nice.".
-/// If other lists are still not finished, TIKO then says "lock in.".
-Future<void> celebrateDone(BuildContext context, Checklist done) async {
-  await showGeneralDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    barrierLabel: 'List complete',
-    pageBuilder: (d, _, __) => _DoneScreen(list: done),
-  );
-  if (!context.mounted) return;
-  final waiting = AppScope.of(context).lists.where((l) => l.id != done.id && !l.isComplete).toList()
-    ..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
-  if (waiting.isNotEmpty) await showLockIn(context, waiting);
-}
-
-class _DoneScreen extends StatelessWidget {
+class _GoScreen extends StatelessWidget {
   final Checklist list;
-  const _DoneScreen({required this.list});
+  final Phase phase;
+  const _GoScreen({required this.list, required this.phase});
 
   @override
   Widget build(BuildContext context) {
+    final leaving = phase == Phase.leave;
     return Material(
       color: kYellow,
       child: SafeArea(
@@ -58,7 +54,8 @@ class _DoneScreen extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           child: Column(children: [
             const SizedBox(height: 12),
-            const Text('LIST COMPLETE', style: TextStyle(letterSpacing: 3, fontWeight: FontWeight.w700, color: kInk)),
+            Text(leaving ? 'SAFE TO LEAVE' : 'ALL BACK HOME',
+                style: const TextStyle(letterSpacing: 3, fontWeight: FontWeight.w700, color: kInk)),
             const Text('nice.', style: TextStyle(fontSize: 76, fontWeight: FontWeight.w900, color: kInk, height: 1.1)),
             const Expanded(child: Center(child: Tiko(TikoMood.chad, height: 260))),
             InkBox(
@@ -69,10 +66,17 @@ class _DoneScreen extends StatelessWidget {
                 Text(list.title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
                 const Divider(color: kInk, thickness: 1.5, height: 18),
                 Row(children: [
-                  const Text('items done'),
+                  const Text('items checked'),
                   const Spacer(),
-                  Text('${list.doneCount} / ${list.items.length}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text('${list.doneCountFor(phase)} / ${list.itemsFor(phase).length}',
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
                 ]),
+                if (leaving)
+                  Row(children: [
+                    const Text('safe exits'),
+                    const Spacer(),
+                    Text('${list.safeLeaves + 1}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  ]),
                 const Row(children: [Text('TIKO approval'), Spacer(), Text('yes.', style: TextStyle(fontWeight: FontWeight.w800))]),
               ]),
             ),
@@ -82,7 +86,7 @@ class _DoneScreen extends StatelessWidget {
               child: FilledButton(
                 key: const Key('thanksTiko'),
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Thanks, TIKO'),
+                child: Text(leaving ? 'Go' : 'Thanks, TIKO'),
               ),
             ),
           ]),
@@ -92,96 +96,41 @@ class _DoneScreen extends StatelessWidget {
   }
 }
 
-/// Bottom sheet: "lock in." with the lists that are still waiting (oldest first).
-Future<void> showLockIn(BuildContext context, List<Checklist> waiting) => showModalBottomSheet<void>(
-      context: context,
+/// Shown when you press GO while must-haves are missing. Returns true for "leave anyway".
+Future<bool> showRageDialog(BuildContext context, List<ChecklistItem> missing) async {
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (d) => Dialog(
       backgroundColor: kPaper,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        side: BorderSide(color: kInk, width: 2.5),
-      ),
-      builder: (s) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Tiko(TikoMood.lockin, height: 150),
-            const Text('lock in.', style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900, color: kInk)),
-            const SizedBox(height: 4),
-            const Text('You finished one. Cute.\nThese are still waiting:', textAlign: TextAlign.center),
-            const SizedBox(height: 14),
-            for (final l in waiting.take(3))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: InkBox(
-                  onTap: () {
-                    Navigator.pop(s);
-                    openList(context, l, replace: true);
-                  },
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                  child: Row(children: [
-                    Expanded(
-                      child: Text(l.title,
-                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    ),
-                    Text('${l.doneCount}/${l.items.length}', style: const TextStyle(fontWeight: FontWeight.w700, color: kRed)),
-                  ]),
-                ),
-              ),
-            const SizedBox(height: 6),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                key: const Key('lockIn'),
-                onPressed: () {
-                  Navigator.pop(s);
-                  openList(context, waiting.first, replace: true);
-                },
-                child: const Text('Lock in'),
-              ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: const BorderSide(color: kInk, width: 2.5)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 20, 22, 14),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Tiko(TikoMood.rage, height: 150),
+          const SizedBox(height: 8),
+          Text(rageLine(missing),
+              key: const Key('rageText'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: kInk, height: 1.25)),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              key: const Key('fineCheck'),
+              onPressed: () => Navigator.pop(d, false),
+              child: const Text("Fine, I'll check"),
             ),
-            TextButton(
-              onPressed: () => Navigator.pop(s),
-              child: const Text('later (TIKO will remember)', style: TextStyle(color: Colors.black54)),
-            ),
-          ]),
-        ),
+          ),
+          TextButton(
+            key: const Key('leaveAnyway'),
+            onPressed: () => Navigator.pop(d, true),
+            child: const Text('leave anyway\n(TIKO is not responsible)', textAlign: TextAlign.center, style: TextStyle(color: kRed)),
+          ),
+        ]),
       ),
-    );
-
-/// Yellow sticky note on Home when some lists are getting old.
-class LockInNote extends StatelessWidget {
-  final List<Checklist> old;
-  const LockInNote({super.key, required this.old});
-
-  @override
-  Widget build(BuildContext context) {
-    final n = old.length;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-      child: Transform.rotate(
-        angle: -0.02,
-        child: InkBox(
-          color: kYellow,
-          onTap: () => openList(context, old.first),
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('lock in.', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 2),
-                Text('$n ${n == 1 ? 'list is' : 'lists are'} getting old.\nTIKO is not mad. Yet.'),
-                const SizedBox(height: 6),
-                const Text('open oldest →',
-                    style: TextStyle(fontWeight: FontWeight.w800, decoration: TextDecoration.underline)),
-              ]),
-            ),
-            const Tiko(TikoMood.lockin, height: 96),
-          ]),
-        ),
-      ),
-    );
-  }
+    ),
+  );
+  return r == true;
 }
 
 /// The List Minute "notebook" box: white, black outline and a solid offset shadow.

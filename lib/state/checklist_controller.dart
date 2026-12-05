@@ -5,7 +5,7 @@ import '../models/checklist.dart';
 
 enum LoadStatus { idle, loading, ready, error }
 
-/// App state: the list of checklists plus loading / saving / error status.
+/// App state: the list of checks plus loading / saving / error status.
 /// Changes are applied optimistically and rolled back if saving fails, so no data is lost.
 class ChecklistController extends ChangeNotifier {
   final ChecklistRepository repo;
@@ -70,7 +70,7 @@ class ChecklistController extends ChangeNotifier {
     return _commit(p);
   }
 
-  Future<bool> addChecklist(String title, String subject, List<String> items) {
+  Future<bool> addChecklist(String title, String subject, List<ChecklistItem> items) {
     final now = DateTime.now();
     final id = now.microsecondsSinceEpoch.toString();
     final list = Checklist(
@@ -78,7 +78,10 @@ class ChecklistController extends ChangeNotifier {
       title: title.trim(),
       subject: subject.trim(),
       updatedAt: now,
-      items: [for (var i = 0; i < items.length; i++) ChecklistItem(id: '$id-$i', text: items[i].trim())],
+      items: [
+        for (var i = 0; i < items.length; i++)
+          ChecklistItem(id: '$id-$i', text: items[i].text.trim(), mustHave: items[i].mustHave, phase: items[i].phase),
+      ],
     );
     return _commit([list, ..._lists]);
   }
@@ -91,6 +94,27 @@ class ChecklistController extends ChangeNotifier {
     if (c == null) return Future.value(false);
     final items = [for (final i in c.items) i.id == itemId ? i.copyWith(done: !i.done) : i];
     return updateChecklist(c.copyWith(items: items));
+  }
+
+  /// Leaving (or coming back). Records whether it was safe, which must-haves were missing,
+  /// and un-ticks that phase so the check is ready for next time.
+  Future<bool> finishPhase(String listId, Phase phase, {DateTime? now}) {
+    final c = byId(listId);
+    if (c == null) return Future.value(false);
+    final t = now ?? DateTime.now();
+    final missing = c.mustMissing(phase).map((e) => e.text).toList();
+    final reset = [for (final i in c.items) i.phase == phase ? i.copyWith(done: false) : i];
+    if (phase == Phase.back) {
+      return updateChecklist(c.copyWith(items: reset, awaitingReturn: false));
+    }
+    return updateChecklist(c.copyWith(
+      items: reset,
+      safeLeaves: missing.isEmpty ? c.safeLeaves + 1 : c.safeLeaves,
+      unsafeLeaves: missing.isEmpty ? c.unsafeLeaves : c.unsafeLeaves + 1,
+      lastLeftAt: t,
+      lastMissing: missing,
+      awaitingReturn: c.hasPhase(Phase.back),
+    ));
   }
 
   Future<bool> deleteChecklist(String id) => _commit(_lists.where((c) => c.id != id).toList());

@@ -1,7 +1,7 @@
 name: list_minute
-description: "List Minute – reconstruction of a study-checklist workflow (MOVDEV Final OBE, Castillo). Own name, mascot (TIKO), design, code and sample data."
+description: "List Minute – leave-the-house checklist with TIKO (MOVDEV Final OBE, Castillo). Reconstruction of the Got Everything? workflow; own name, mascot, design, code and sample data."
 publish_to: 'none'
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
