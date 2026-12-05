@@ -30,7 +30,7 @@
   <img src="docs/screenshots/editor.png" width="200" alt="New check screen with must-have switch and quick-add items">
 </p>
 
-The app reconstructs one leave-checklist workflow seen in *Got Everything? – Checklist*, with its own name, mascot, design, code and sample data. No code, logo or assets from that app are used.
+The app reconstructs one leave-checklist workflow seen in [*Before I Go : Schmapps*](https://play.google.com/store/apps/details?id=com.schmapps.beforeigo) (required and optional items, "Ready to go", a fresh start every time), with its own name, mascot, design, code and sample data. No code, logo or assets from that app are used.
 
 ## Why "List Minute"?
 
