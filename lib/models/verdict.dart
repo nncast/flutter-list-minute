@@ -59,6 +59,9 @@ Verdict verdictFor(Checklist c, Phase p) {
   return Verdict(TikoMood.happy, leaving ? 'safe. go.' : 'all back. nice.', 'everything ticked.', true);
 }
 
-/// The line TIKO says when you press "leave anyway" with must-haves missing.
-String rageLine(List<ChecklistItem> missing) =>
-    'listen here you little sh*t. you still don\'t have: ${missing.map((e) => e.text.toLowerCase()).join(', ')}.';
+/// The passive-aggressive line TIKO says when you press GO with must-haves missing.
+String rageLine(List<ChecklistItem> missing) {
+  final names = missing.map((e) => e.text.toLowerCase()).toList();
+  final list = names.length == 1 ? names.first : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
+  return 'oh no, go ahead. who needs $list anyway? i\'ll just be here. being right.';
+}

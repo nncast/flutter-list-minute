@@ -60,7 +60,7 @@ void main() {
       expect(v.mood, TikoMood.proud);
       expect(v.safe, isTrue);
     });
-    test('rage line names what is missing', () => expect(rageLine([it('Keys')]), contains('keys')));
+    test('leave-anyway line names everything missing', () => expect(rageLine([it('Keys'), it('Wallet')]), contains('keys and wallet')));
   });
 
   group('Controller (Tests 1, 4, 5)', () {
