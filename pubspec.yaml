@@ -1,5 +1,5 @@
 name: list_minute
-description: "List Minute – leave-the-house checklist with TIKO (MOVDEV Final OBE, Castillo). Reconstruction of the Got Everything? workflow; own name, mascot, design, code and sample data."
+description: "List Minute – leave-the-house checklist with TIKO (MOVDEV Final OBE, Castillo). Reconstruction of the Before I Go : Schmapps workflow; own name, mascot, design, code and sample data."
 publish_to: 'none'
 version: 2.0.0+2
 
