@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-2.0.0-2A2826?style=flat-square" alt="version 2.0.0">
   <img src="https://img.shields.io/badge/status-complete-1A7F37?style=flat-square" alt="status: complete">
-  <img src="https://img.shields.io/badge/Flutter-3.16%2B-2A2826?style=flat-square&logo=flutter&logoColor=FFE27A" alt="Flutter 3.16+">
+  <img src="https://img.shields.io/badge/Flutter-3.50%2B-2A2826?style=flat-square&logo=flutter&logoColor=FFE27A" alt="Flutter 3.50+">
   <img src="https://img.shields.io/badge/Dart-3.0%2B-2A2826?style=flat-square&logo=dart&logoColor=FFE27A" alt="Dart 3.0+">
   <img src="https://img.shields.io/badge/platform-Android-2A2826?style=flat-square&logo=android&logoColor=FFE27A" alt="Android">
 </p>
@@ -49,7 +49,7 @@ It's a pun on **"last minute"**: *list* and *last* are one letter apart. The las
 
 ## Getting started
 
-You need [Flutter](https://docs.flutter.dev/get-started/install) 3.16 or newer and an Android phone or emulator.
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 or newer and an Android phone or emulator.
 
 ```bash
 git clone https://github.com/nncast/flutter-list-minute.git
