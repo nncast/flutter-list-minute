@@ -96,3 +96,7 @@ flutter test
 ## Author
 
 Janelle Ann Castillo ([@nncast](https://github.com/nncast))
+
+## License
+
+[MIT](LICENSE)
